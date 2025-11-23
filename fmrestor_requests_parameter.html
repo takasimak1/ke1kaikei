@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fmRESTor メソッドとパラメータ一覧</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 20px;
+        }
+        h1, h2 {
+            color: #2c3e50;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+        pre {
+            background-color: #f4f4f4;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        th {
+            background-color: #f9f9f9;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h1>fmRESTor メソッドとパラメータ一覧</h1>
+
+    <h2>getRecord($recordId, $params)</h2>
+    <p><strong>説明:</strong> 指定したレコードIDの1件を取得します。</p>
+    <table>
+        <thead>
+            <tr>
+                <th>パラメータ</th>
+                <th>説明</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>'layout.response'</code></td>
+                <td>レスポンスに使用するレイアウト名を指定します。</td>
+            </tr>
+            <tr>
+                <td><code>'portal'</code></td>
+                <td>関連ポータルデータを取得する際に、ポータル名を指定します。</td>
+            </tr>
+            <tr>
+                <td><code>'script'</code></td>
+                <td>レコード取得後に実行するスクリプト名を指定します。</td>
+            </tr>
+            <tr>
+                <td><code>'script.param'</code></td>
+                <td>スクリプトに渡すパラメータを指定します。</td>
+            </tr>
+        </tbody>
+    </table>
+    <pre><code>// 使用例
+$recordId = 11;
+$params = [
+    'layout.response' => '詳細レイアウト',
+    'portal' => ['関連ポータル1', '関連ポータル2'],
+    'script' => 'データ処理スクリプト',
+    'script.param' => 'パラメータ値'
+];
+$result = $fm->getRecord($recordId, $params);</code></pre>
+
+    <h2>getRecords($params)</h2>
+    <p><strong>説明:</strong> 条件に合致する複数のレコードを取得します。</p>
+    <table>
+        <thead>
+            <tr>
+                <th>パラメータ</th>
+                <th>説明</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>'query'</code></td>
+                <td>検索条件を配列で指定します。複数の条件を OR 検索する場合は、複数の配列を含めます。</td>
+            </tr>
+            <tr>
+                <td><code>'_limit'</code></td>
+                <td>取得するレコードの最大数を指定します。</td>
+            </tr>
+            <tr>
+                <td><code>'_offset'</code></td>
+                <td>取得を開始するレコードの位置を指定します。</td>
+            </tr>
+            <tr>
+                <td><code>'sort'</code></td>
+                <td>ソート条件を指定します。フィールド名と昇順（asc）/降順（desc）を設定します。</td>
+            </tr>
+            <tr>
+                <td><code>'layout.response'</code></td>
+                <td>レスポンスに使用するレイアウト名を指定します。</td>
+            </tr>
+            <tr>
+                <td><code>'portal'</code></td>
+                <td>関連ポータルデータを取得する際に、ポータル名を指定します。</td>
+            </tr>
+            <tr>
+                <td><code>'script'</code></td>
+                <td>レコード取得後に実行するスクリプト名を指定します。</td>
+            </tr>
+            <tr>
+                <td><code>'script.param'</code></td>
+                <td>スクリプトに渡すパラメータを指定します。</td>
+            </tr>
+        </tbody>
+    </table>
+    <pre><code>// 使用例
+$params = [
+    'query' => [
+        ['フィールド1' => '値1'],
+        ['フィールド2' => '値2']
+    ],
+    '_limit' => 10,
+    '_offset' => 5,
+    'sort' => [
+        ['fieldName' => 'フィールド名', 'sortOrder' => 'asc']
+    ],
+    'layout.response' => '一覧レイアウト',
+    'portal' => ['関連ポータル1'],
+    'script' => '検索後スクリプト',
+    'script.param' => 'スクリプトパラメータ'
+];
+$result = $fm->getRecords($params);</code></pre>
+
+    <h2>createRecord($data)</h2>
+    <p><strong>説明:</strong> 新規レコードを作成します。</p>
+    <table>
+        <thead>
+            <tr>
+                <th>パラメータ</th>
+                <th>説明</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>'fieldData'</code></td>
+                <td>作成するレコードのフィールド名と値の連想配列。</td>
+            </tr>
+            <tr>
+                <td><code>'portalData'</code></td>
+                <td>関連ポータルのデータを含める場合、ポータル名をキーとした配列を指定します。</td>
+            </tr>
+            <tr>
+                <td><code>'script'</code></td>
+                <td>レコード作成後に実行するスクリプト名を指定します。</td 

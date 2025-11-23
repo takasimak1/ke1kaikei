@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fmRESTor リクエスト一覧</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; }
+        h1 { color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>fmRESTor の主なリクエスト</h1>
+    <p>fmRESTor で使用できる主な API メソッドを一覧にしました。</p>
+    
+    <table>
+        <tr>
+            <th>メソッド</th>
+            <th>説明</th>
+        </tr>
+        <tr>
+            <td><code>getRecord($recordId, $params)</code></td>
+            <td>指定したレコードIDの1件を取得</td>
+        </tr>
+        <tr>
+            <td><code>getRecords($params)</code></td>
+            <td>条件に合致する複数のレコードを取得</td>
+        </tr>
+        <tr>
+            <td><code>createRecord($data)</code></td>
+            <td>新規レコードを作成</td>
+        </tr>
+        <tr>
+            <td><code>updateRecord($recordId, $data)</code></td>
+            <td>指定レコードIDのデータを更新</td>
+        </tr>
+        <tr>
+            <td><code>deleteRecord($recordId)</code></td>
+            <td>指定レコードIDのデータを削除</td>
+        </tr>
+        <tr>
+            <td><code>performScript($scriptName, $params)</code></td>
+            <td>指定したFileMakerスクリプトを実行</td>
+        </tr>
+        <tr>
+            <td><code>getLayoutMetadata($layoutName)</code></td>
+            <td>レイアウト情報（フィールド定義など）を取得</td>
+        </tr>
+        <tr>
+            <td><code>setGlobalFields($globalFields)</code></td>
+            <td>グローバルフィールドを設定</td>
+        </tr>
+    </table>
+    
+    <h2>使用例</h2>
+    <h3>1件のレコード取得</h3>
+    <pre><code>
+$recordId = 11;
+$result = $fm->getRecord($recordId, []);
+    </code></pre>
+
+    <h3>複数レコード取得（検索）</h3>
+    <pre><code>
+$searchParams = [
+    'query' => [['商品名' => 'りんご']],
+    '_limit' => 10
+];
+$result = $fm->getRecords($searchParams);
+    </code></pre>
+    
+    <h3>レコードの新規作成</h3>
+    <pre><code>
+$new
