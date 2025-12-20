@@ -11,7 +11,7 @@ $accountName = isset($_SESSION['user']) ? $_SESSION['user'] : "ゲスト";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kaikei 会計 Accounting</title>
+    <title>草の根VAN21会計</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="css/style.css?v=<?= time(); ?>">
@@ -31,7 +31,7 @@ $accountName = isset($_SESSION['user']) ? $_SESSION['user'] : "ゲスト";
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
         <div class="container">
             <a class="navbar-brand" href="top.php">
-                <i class="bi bi-calculator-fill me-2"></i>Kaikei Accounting
+                <i class="bi bi-calculator-fill me-2"></i>草の根VAN21会計
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
