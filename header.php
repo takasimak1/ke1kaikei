@@ -3,7 +3,6 @@
  * File: header.php
  * 共通ヘッダー：ナビゲーションとユーザー情報の表示
  */
-// ログイン中のアカウント名取得（未ログインなら "ゲスト"）
 $accountName = isset($_SESSION['user']) ? $_SESSION['user'] : "ゲスト";
 ?>
 <!DOCTYPE html>
@@ -16,6 +15,10 @@ $accountName = isset($_SESSION['user']) ? $_SESSION['user'] : "ゲスト";
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="css/style.css?v=<?= time(); ?>">
     <style>
+        /* 濃緑のカスタム背景 */
+        .bg-dark-green {
+            background-color: #004d40 !important; /* 好みの濃さに合わせて変更してください */
+        }
         .navbar-nav .nav-link {
             font-weight: 500;
             padding-left: 1rem;
@@ -28,7 +31,7 @@ $accountName = isset($_SESSION['user']) ? $_SESSION['user'] : "ゲスト";
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark-green shadow-sm">
         <div class="container">
             <a class="navbar-brand" href="top.php">
                 <i class="bi bi-calculator-fill me-2"></i>草の根VAN21会計
