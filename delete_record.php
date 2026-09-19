@@ -1,28 +1,39 @@
 <?php
 /**
- * File: delete_record.php
- * レコード削除処理
+ * delete_record.php
+ * 汎用レコード削除ハンドラ
+ * ?layout=レイアウト名&id=recordId&redirect=戻り先URL
  */
 use fmRESTor\fmRESTor;
 session_start();
 
-if (!isset($_SESSION['user']) || !isset($_GET['id']) || !isset($_GET['type'])) {
-    header('Location: account_list.php');
+if (!isset($_SESSION['user'])) {
+    header('Location: index.php');
     exit();
 }
 
 require_once __DIR__ . '/src/fmRESTor.php';
 require_once 'fm_setting.php';
 
-$recordId = $_GET['id'];
-$type = $_GET['type']; // 'income' or 'expense'
-$layout = ($type === 'income') ? 'Income_API' : 'Expense_API';
+$layout  = $_GET['layout']   ?? '';
+$id      = $_GET['id']       ?? '';
+$redirect= $_GET['redirect'] ?? 'products_list.php';
+
+// バリデーション
+if (!$layout || !$id) {
+    $_SESSION['flash_error'] = '削除パラメータが不正です (layout=' . htmlspecialchars($layout) . ', id=' . htmlspecialchars($id) . ')';
+    header('Location: ' . $redirect);
+    exit();
+}
 
 $fm = new fmRESTor($host, $db, $layout, $api_master_user, $api_master_pass, array("allowInsecure" => true));
+$res = $fm->deleteRecord($id);
 
-// FileMakerのレコードIDを指定して削除
-$result = $fm->deleteRecord($recordId);
+if ($fm->isError($res)) {
+    $msg  = $res['result']['messages'][0]['message'] ?? '不明';
+    $code = $res['result']['messages'][0]['code']    ?? '?';
+    $_SESSION['flash_error'] = "削除失敗 [code:{$code}] {$msg} / layout={$layout} / id={$id}";
+}
 
-// 元の一覧画面に戻る
-header('Location: account_list.php');
+header('Location: ' . $redirect);
 exit();

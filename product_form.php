@@ -1,140 +1,171 @@
 <?php
-//fmRESTorのインクルード
+/**
+ * product_form.php
+ * 商品 新規作成 / 編集
+ * ?edit=recordId の場合は編集モード
+ */
 use fmRESTor\fmRESTor;
 session_start();
+
+if (!isset($_SESSION['user'])) {
+    header('Location: index.php');
+    exit();
+}
+
 require_once __DIR__ . '/src/fmRESTor.php';
-include 'config.php';
+require_once 'fm_setting.php';
 
-//IDクエリー
-$recordId = isset($_GET['edit']) ? $_GET['edit'] : 'new';
+$record_id = $_GET['edit'] ?? null;
+$is_edit   = !empty($record_id);
+$error     = '';
+$f         = [];
 
+$fm = new fmRESTor($host, $db, $layout_products, $api_master_user, $api_master_pass, ["allowInsecure" => true]);
 
-if($recordId !== 'new'){
-//FMセッティング
-include 'fm_setting.php';
-$fm = new fmRESTor($host, $db, $layout, $user, $pass, array("allowInsecure" => true));
-
-// Setting up parameters for get record
-$GetRecord= array(
-    "script" => "Log request",
-    "script.param" => "Parameter from fmRESTor - get record",
-    "layout.response"=> $layout,
-    //"_limit.USER_licence"=> ,
-    //"_offset.USER_licence"=> 
-);
-
-$result = $fm->getRecord($recordId, $GetRecord);
-if(!$fm->isError($result)){
-    //echo "Request succeeded: ";
-} else {
-    echo "該当するレコードがありません";
-exit();
-}
-/*
-echo "<pre>";
-print_r($result);
-echo "</pre>";
-exit();
-*/
-$response = $fm->getResponse($result);
-
-//データベースインフォ
-$dataInfo = $response['response']['dataInfo'];
-//メンバー
-$database = $dataInfo['database'];
-$layout = $dataInfo['layout'];
-$table = $dataInfo['table'];
-$totalRecordCount = $dataInfo['totalRecordCount'];
-$foundCount = $dataInfo['foundCount'];
-$returnedCount = $dataInfo['returnedCount'];
-
-// $response が期待する構造を持っているか確認
-if (isset($response['response']['data']) && is_array($response['response']['data'])) {
-    $records = $response['response']['data'];
-
-    // $records にデータが存在するか確認
-    if (!empty($records)) {
-        // 最初のレコードが存在するか確認
-        if (isset($records[0])) {
-            $record = $records[0];
-            // $record を使用した処理
-        } else {
-            // 最初のレコードが存在しない場合の処理
-        }
+// 編集モード：既存レコード取得
+if ($is_edit) {
+    $res = $fm->getRecord($record_id);
+    if (!$fm->isError($res)) {
+        $f = $res['result']['response']['data'][0]['fieldData'];
     } else {
-        // $records が空の場合の処理
+        $error = 'データ取得エラー';
     }
-} else {
-    // $response['response']['data'] が存在しない場合の処理
-}
 }
 
-//var_dump($dataInfo);
-/*echo "<pre>";
-print_r($records);
-echo "</pre>";
-exit();*/
+// POST: 保存処理
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $record_id  = $_POST['record_id'] ?? null;
+    $is_edit    = !empty($record_id);
+
+    $fieldData = [
+        "商品名"     => trim($_POST['product_name'] ?? ''),
+        "商品コード" => trim($_POST['product_code'] ?? ''),
+        "分類"       => trim($_POST['bunrui']        ?? ''),
+        "カテゴリー" => trim($_POST['category']      ?? ''),
+        "価格"       => (float)($_POST['price']      ?? 0),
+        "メーカー"   => trim($_POST['maker']         ?? ''),
+        "商品説明"   => trim($_POST['description']   ?? ''),
+    ];
+
+    if (empty($fieldData['商品名'])) {
+        $error = '商品名は必須です';
+    } else {
+        if ($is_edit) {
+            $res = $fm->updateRecord($record_id, ["fieldData" => $fieldData]);
+        } else {
+            $res = $fm->createRecord(["fieldData" => $fieldData]);
+        }
+
+        if (!$fm->isError($res)) {
+            $new_id = $is_edit ? $record_id : ($res['result']['response']['recordId'] ?? '');
+            header('Location: product_detail.php?id=' . urlencode($new_id) . '&msg=saved');
+            exit();
+        } else {
+            $error = 'APIエラー: ' . ($res['result']['messages'][0]['message'] ?? '不明');
+        }
+    }
+    // エラー時はPOSTデータで上書き
+    $f = array_merge($f, [
+        '商品名'     => $_POST['product_name'] ?? '',
+        '商品コード' => $_POST['product_code'] ?? '',
+        '分類'       => $_POST['bunrui']        ?? '',
+        'カテゴリー' => $_POST['category']      ?? '',
+        '価格'       => $_POST['price']         ?? '',
+        'メーカー'   => $_POST['maker']         ?? '',
+        '商品説明'   => $_POST['description']   ?? '',
+    ]);
+}
+
+include 'header.php';
 ?>
-<?php include 'header.php'; ?>
-<div class="container mt-0">
-    <div class="product-container">
-        <h2 class="text-center text-primary">商品情報編集</h2>
-        <form action="submit_product.php" method="post" enctype="multipart/form-data">
-            <input type="hidden" name="recordId" value="<?= htmlspecialchars($recordId) ?>">
-            
-            <div class="mb-3">
-                <label for="productName" class="form-label">分類</label>
-                <input type="text" id="classification" name="classification" class="form-control" value="<?= htmlspecialchars($record['fieldData']['分類'] ?? '') ?>">
-            </div>
 
-            <div class="mb-3">
-                <label for="productName" class="form-label">商品名</label>
-                <input type="text" id="productName" name="productName" class="form-control" value="<?= htmlspecialchars($record['fieldData']['商品名'] ?? '') ?>" required>
+<div class="row justify-content-center">
+    <div class="col-md-8">
+
+        <div class="d-flex align-items-center mb-3">
+            <a href="products_list.php" class="btn btn-outline-secondary btn-sm me-3">
+                <i class="bi bi-arrow-left"></i> 一覧へ
+            </a>
+            <h2 class="mb-0">
+                <i class="bi bi-<?= $is_edit ? 'pencil' : 'plus-circle' ?>"></i>
+                <?= $is_edit ? '商品編集' : '商品登録' ?>
+            </h2>
+        </div>
+
+        <?php if ($error): ?>
+        <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+        <?php endif; ?>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <input type="hidden" name="record_id" value="<?= htmlspecialchars($record_id ?? '') ?>">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">商品名 <span class="text-danger">*</span></label>
+                            <input type="text" name="product_name" class="form-control"
+                                   value="<?= htmlspecialchars($f['商品名'] ?? '') ?>"
+                                   placeholder="例: 翔寿120粒" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">商品コード</label>
+                            <input type="text" name="product_code" class="form-control"
+                                   value="<?= htmlspecialchars($f['商品コード'] ?? '') ?>"
+                                   placeholder="例: 3231001">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">分類</label>
+                            <input type="text" name="bunrui" class="form-control"
+                                   value="<?= htmlspecialchars($f['分類'] ?? '') ?>"
+                                   placeholder="例: サプリメント">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">カテゴリー</label>
+                            <input type="text" name="category" class="form-control"
+                                   value="<?= htmlspecialchars($f['カテゴリー'] ?? '') ?>">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">メーカー</label>
+                            <input type="text" name="maker" class="form-control"
+                                   value="<?= htmlspecialchars($f['メーカー'] ?? '') ?>">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">販売価格（税抜）</label>
+                            <div class="input-group">
+                                <span class="input-group-text">¥</span>
+                                <input type="number" name="price" class="form-control"
+                                       value="<?= htmlspecialchars($f['価格'] ?? '') ?>"
+                                       placeholder="0">
+                            </div>
+                            <div class="form-text">原価率計算の基準になります</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">商品説明</label>
+                            <textarea name="description" class="form-control" rows="3"
+                                      placeholder="商品の説明・剤形・内容量など"><?= htmlspecialchars($f['商品説明'] ?? '') ?></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button class="btn btn-primary px-4">
+                            <i class="bi bi-save"></i> <?= $is_edit ? '更新' : '登録して原価入力へ' ?>
+                        </button>
+                        <a href="products_list.php" class="btn btn-outline-secondary">キャンセル</a>
+                    </div>
+
+                </form>
             </div>
-            
-            <div class="mb-3">
-                <label for="productCode" class="form-label">商品コード</label>
-                <input type="text" id="productCode" name="productCode" class="form-control" value="<?= htmlspecialchars($record['fieldData']['商品コード'] ?? '') ?>" required>
-            </div>
-            
-            <div class="mb-3">
-                <label for="category" class="form-label">カテゴリー</label>
-                <input type="text" id="category" name="category" class="form-control" value="<?= htmlspecialchars($record['fieldData']['カテゴリー'] ?? '') ?>">
-            </div>
-            
-            <div class="mb-3">
-                <label for="price" class="form-label">価格</label>
-                <input type="number" id="price" name="price" class="form-control" step="0.01" value="<?= htmlspecialchars($record['fieldData']['価格'] ?? '') ?>" required>
-            </div>
-            
-            <div class="mb-3">
-                <label for="stock" class="form-label">在庫数</label>
-                <input type="number" id="stock" name="stock" class="form-control" value="<?= htmlspecialchars($record['fieldData']['在庫数'] ?? '') ?>" required>
-            </div>
-            
-            <div class="mb-3">
-                <label for="description" class="form-label">商品説明</label>
-                <textarea id="description" name="description" class="form-control" rows="4"><?= htmlspecialchars($record['fieldData']['商品説明'] ?? '') ?></textarea>
-            </div>
-            
-            <div class="mb-3">
-                <label for="productImage" class="form-label">商品画像</label>
-                <input type="file" id="productImage" name="productImage" class="form-control" accept="image/*">
-                <img src="<?= $record['fieldData']['商品画像'] ?? '' ?>" class="product-img mt-2" alt="商品画像">
-            </div>
-            
-            <div class="mb-3">
-                <label for="productImage2" class="form-label">商品画像_02</label>
-                <input type="file" id="productImage2" name="productImage2" class="form-control" accept="image/*">
-                <img src="<?= $record['fieldData']['商品画像_02'] ?? '' ?>" class="product-img mt-2" alt="商品画像_02">
-            </div>
-            
-            <div class="d-flex justify-content-center gap-3 mt-4">
-                <button type="submit" class="btn btn-success btn-lg shadow-sm">✅ 登録・更新を送信</button>
-                <a href="products_list.php" class="btn btn-outline-secondary btn-lg shadow-sm">← 商品一覧に戻る</a>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
 <?php include 'footer.php'; ?>

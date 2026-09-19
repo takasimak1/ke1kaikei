@@ -1,8 +1,10 @@
-<?php // footer.php ?>
+</div><!-- /.container from header -->
+
+<footer class="mt-5 py-3 bg-light border-top">
+    <div class="container text-center text-muted small">
+        &copy; <?= date('Y') ?> 原価管理システム
     </div>
-    <footer class="bg-dark text-white text-center py-3 mt-4">
-        <p>&copy; 2025 KusanoneVAN21 DataAPI</p>
-    </footer>
-    </div> <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</footer>
+
 </body>
 </html>
